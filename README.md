@@ -56,3 +56,17 @@ outline release.
 Native mods execute inside the Minecraft process. Test in an isolated game
 instance and back up important worlds. A successful build does not prove that a
 game-version-specific render hook is safe or compatible.
+
+
+## Renderer integration test status
+
+The current renderer branch includes a guarded `RenderLevel` hook smoke test based on the
+BedrockTools signature verified for Minecraft Bedrock 1.26.60.4 arm64-v8a. It calls the
+original render function unchanged and counts completed world-render passes; it does **not**
+draw block outlines yet. Thickness, brightness, and color are synchronized into renderer
+state, ready for the geometry submission stage. Unsupported or unresolved signatures leave
+the game render path untouched.
+
+This test build is intended to validate hook installation and lifecycle first. Visual
+block-outline testing is not available until the native line/material submission path and
+visible-block geometry traversal are implemented.
