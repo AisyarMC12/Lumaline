@@ -91,7 +91,6 @@ bool LumaLineMod::enable() {
         .onToggle([this](std::string_view, bool enabled) {
             mConfig.enabled = enabled;
             BlockOutlineRenderer::updateConfig(mConfig);
-            BlockOutlineRenderer::updateConfig(mConfig);
             if (mConfigFile) {
                 mConfigFile->value() = mConfig;
                 if (!mConfigFile->save())
@@ -115,6 +114,7 @@ bool LumaLineMod::enable() {
                 return;
             }
 
+            BlockOutlineRenderer::updateConfig(mConfig);
             if (mConfigFile) {
                 mConfigFile->value() = mConfig;
                 if (!mConfigFile->save())
