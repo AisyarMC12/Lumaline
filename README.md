@@ -1,22 +1,21 @@
 # LumaLine
 
 LumaLine is a native Minecraft Bedrock Android mod for LeviLauncher. Its goal is
-to draw thin, subtle outlines that follow the geometry of blocks throughout the
-world. It is a native mod, not a shader or resource pack.
+to draw thin, subtle outlines that follow the geometry of all visible blocks.
+It is a native mod, not a shader or resource pack.
 
-> **Development status:** early foundation. The package identity, native
-> lifecycle, and configuration are being prepared. The world-render hook and
-> block-outline renderer are not implemented yet, so this is not a playable
-> outline release.
+> **Development status:** early foundation. The .mcmod package and Mod Menu
+> settings are being prepared. The world-render hook and block-outline renderer
+> are not implemented yet, so this is not a playable outline release.
 
 ## Target platform
 
 - Minecraft Bedrock for Android
 - LeviLauncher Android with Preloader SDK 0.2.2
-- Android ABI: `arm64-v8a`
+- Android ABI: arm64-v8a
 - C++20, Android NDK 28.2.13676358, CMake 3.22+, Ninja, PowerShell 7+
 
-The default manifest currently targets Minecraft `1.26.*`. Runtime compatibility
+The default manifest currently targets Minecraft 1.26.*. Runtime compatibility
 must be verified against each game build before a release is advertised.
 
 ## Planned behavior
@@ -25,32 +24,31 @@ must be verified against each game build before a release is advertised.
 - Keep lines thin and understated.
 - Follow non-cubic block shapes where the renderer exposes their geometry.
 - Avoid shader-style lighting effects, glow, godrays, and water reflections.
-- Keep the render path lightweight and provide conservative settings.
+- Keep the render path lightweight.
+
+## Mod Menu settings
+
+LumaLine registers a module in LeviLauncher Mod Menu with:
+
+- **Thickness:** 0.5–3.0
+- **Brightness:** 0.25–2.0
+- **Outline Color:** hexadecimal color picker
+
+Settings are persisted in the mod's config file. They are currently UI/configuration
+plumbing; the renderer has not yet been connected to these values.
 
 ## Build
 
-The project uses GitHub Actions to build the Android package. The output is a
-LeviLauncher `.levipack` containing the native library and configuration.
+GitHub Actions builds an Android .mcmod ZIP package containing the native
+library, manifest, and configuration.
 
 For a local build with the Android SDK installed:
 
-```powershell
-./scripts/package.ps1 -Abi arm64-v8a
-```
+    ./scripts/package.ps1 -Abi arm64-v8a
 
-Import the generated `.levipack` into LeviLauncher to test it. Do not use this
-development foundation as a production release.
-
-## Configuration
-
-The initial configuration includes:
-
-- `enabled`: master toggle
-- `lineWidth`: intended outline thickness in pixels
-- `opacity`: intended line opacity
-- `drawThroughBlocks`: reserved option for visibility behavior
-
-These settings are scaffolding only until the renderer is implemented.
+Import the generated .mcmod into LeviLauncher to test native mod installation
+and Mod Menu registration. This development foundation is not a production
+outline release.
 
 ## Safety and compatibility
 
