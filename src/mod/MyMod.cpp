@@ -85,13 +85,21 @@ bool LumaLineMod::enable() {
                                 std::string(kModuleId), "LumaLine")
         .modId(self.getId())
         .description("Thin outlines around visible blocks.")
-        .defaultEnabled(true)
+        .defaultEnabled(mConfig.enabled)
+        .onToggle([this](std::string_view, bool enabled) {
+            mConfig.enabled = enabled;
+            if (mConfigFile) {
+                mConfigFile->value() = mConfig;
+                if (!mConfigFile->save())
+                    getSelf().getLogger().warn("Failed to save LumaLine enabled state");
+            }
+        })
         .config("thickness", "Thickness", pl::modmenu::ConfigType::SliderFloat,
-                "1.0", "0.5", "3.0")
+                std::to_string(mConfig.thickness), "0.5", "3.0")
         .config("brightness", "Brightness", pl::modmenu::ConfigType::SliderFloat,
-                "1.0", "0.25", "2.0")
+                std::to_string(mConfig.brightness), "0.25", "2.0")
         .config("color", "Outline Color", pl::modmenu::ConfigType::Color,
-                "#E8F2FF")
+                mConfig.color)
         .onConfigChanged([this](std::string_view, std::string_view key, std::string_view value) {
             if (key == "thickness") {
                 mConfig.thickness = parseClampedFloat(value, mConfig.thickness, 0.5F, 3.0F);
