@@ -1,5 +1,6 @@
 #pragma once
 
+#include <string>
 #include <string_view>
 
 #include <pl/Config.hpp>
@@ -8,10 +9,9 @@ namespace lumaline {
 
 struct ModConfig {
     int version = 1;
-    bool enabled = true;
-    float lineWidth = 1.0F;
-    float opacity = 0.55F;
-    bool drawThroughBlocks = false;
+    float thickness = 1.0F;
+    float brightness = 1.0F;
+    std::string color = "#E8F2FF";
 };
 
 nlohmann::json makeDefaultConfigJson();
@@ -21,19 +21,17 @@ nlohmann::json makeConfigSchemaJson();
 
 template <> struct pl::config::Schema<lumaline::ModConfig> {
     static constexpr std::string_view title = "LumaLine Settings";
-    static constexpr std::string_view description = "Subtle block outline settings.";
+    static constexpr std::string_view description = "Block outline appearance.";
 
     static constexpr FieldSchema field(std::string_view name) {
         if (name == "version")
             return {.title = "Version", .readOnly = true};
-        if (name == "enabled")
-            return {.title = "Enabled", .description = "Enable or disable block outlines."};
-        if (name == "lineWidth")
-            return {.title = "Line width", .description = "Outline thickness in pixels."};
-        if (name == "opacity")
-            return {.title = "Opacity", .description = "Outline opacity from 0.0 to 1.0."};
-        if (name == "drawThroughBlocks")
-            return {.title = "Draw through blocks", .description = "Show outlines through opaque blocks."};
+        if (name == "thickness")
+            return {.title = "Thickness", .description = "Outline thickness.", .minimum = 0.5, .maximum = 3.0};
+        if (name == "brightness")
+            return {.title = "Brightness", .description = "Outline brightness.", .minimum = 0.25, .maximum = 2.0};
+        if (name == "color")
+            return {.title = "Color", .description = "Outline color in hexadecimal RGB format."};
         return {};
     }
 };
