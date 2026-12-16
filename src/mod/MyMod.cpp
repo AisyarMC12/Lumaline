@@ -1,4 +1,5 @@
 #include "mod/MyMod.h"
+#include "mod/BlockOutlineRenderer.h"
 
 #include <algorithm>
 #include <cctype>
@@ -72,6 +73,7 @@ bool LumaLineMod::load() {
     mConfig.brightness = std::clamp(mConfig.brightness, 0.25F, 2.0F);
     mConfigFile->value() = mConfig;
     mConfigFile->save();
+    BlockOutlineRenderer::updateConfig(mConfig);
 
     self.getLogger().info("Loaded {} from {}", self.getName(), self.getModDir().string());
     return true;
@@ -88,6 +90,8 @@ bool LumaLineMod::enable() {
         .defaultEnabled(mConfig.enabled)
         .onToggle([this](std::string_view, bool enabled) {
             mConfig.enabled = enabled;
+            BlockOutlineRenderer::updateConfig(mConfig);
+            BlockOutlineRenderer::updateConfig(mConfig);
             if (mConfigFile) {
                 mConfigFile->value() = mConfig;
                 if (!mConfigFile->save())
@@ -124,19 +128,25 @@ bool LumaLineMod::enable() {
         return false;
     }
 
-    self.getLogger().info("LumaLine settings registered; block renderer is not active yet");
+    BlockOutlineRenderer::updateConfig(mConfig);
+    if (mConfig.enabled && !BlockOutlineRenderer::start()) {
+        self.getLogger().warn("LumaLine render hook unavailable; this game build is not verified for the 1.26.60.4 hook");
+    } else if (BlockOutlineRenderer::isHooked()) {
+        self.getLogger().info("LumaLine world render hook attached (smoke-test mode)");
+    }
     return true;
 }
 
 bool LumaLineMod::disable() {
     pl::modmenu::unregisterModule(kModuleId);
-    getSelf().getLogger().debug("Disabled LumaLine and unregistered Mod Menu module");
-    // Renderer hooks will be removed here when the render pass is implemented.
+    BlockOutlineRenderer::stop();
+    getSelf().getLogger().debug("Disabled LumaLine and removed renderer hook");
     return true;
 }
 
 bool LumaLineMod::unload() {
     pl::modmenu::unregisterModule(kModuleId);
+    BlockOutlineRenderer::stop();
     getSelf().getLogger().debug("Unloading LumaLine...");
     mConfigFile.reset();
     return true;
