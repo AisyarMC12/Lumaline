@@ -4,18 +4,18 @@
 
 #include <pl/Mod.hpp>
 
-namespace clange_me {
+namespace lumaline {
 
-ClangeMeMod &ClangeMeMod::instance() {
-    static ClangeMeMod instance;
+LumaLineMod &LumaLineMod::instance() {
+    static LumaLineMod instance;
     return instance;
 }
 
-ClangeMeMod::ClangeMeMod() : mSelf(*ll::mod::NativeMod::current()) {}
+LumaLineMod::LumaLineMod() : mSelf(*ll::mod::NativeMod::current()) {}
 
-bool ClangeMeMod::load() {
+bool LumaLineMod::load() {
     auto &self = getSelf();
-    self.getLogger().debug("Loading...");
+    self.getLogger().debug("Loading LumaLine...");
 
     std::error_code ec;
     std::filesystem::create_directories(self.getDataDir(), ec);
@@ -34,7 +34,7 @@ bool ClangeMeMod::load() {
 
     mConfigFile.emplace();
     if (!mConfigFile->load()) {
-        self.getLogger().warn("Failed to load typed config");
+        self.getLogger().warn("Failed to load LumaLine config");
         return false;
     }
     mConfig = mConfigFile->value();
@@ -43,29 +43,28 @@ bool ClangeMeMod::load() {
     return true;
 }
 
-bool ClangeMeMod::enable() {
+bool LumaLineMod::enable() {
     auto &self = getSelf();
-    self.getLogger().debug("Enabling...");
+    self.getLogger().debug("Enabling LumaLine...");
     if (!mConfig.enabled) {
-        self.getLogger().info("clange_me is disabled by config");
+        self.getLogger().info("LumaLine outlines are disabled by config");
         return true;
     }
 
-    self.getLogger().info("Config message: {}", mConfig.message);
+    self.getLogger().info("LumaLine initialized; renderer integration is not active yet");
     return true;
 }
 
-bool ClangeMeMod::disable() {
-    getSelf().getLogger().debug("Disabling...");
-    // Undo enable-time state here.
+bool LumaLineMod::disable() {
+    getSelf().getLogger().debug("Disabling LumaLine...");
+    // Renderer hooks will be removed here when the render pass is implemented.
     return true;
 }
 
-bool ClangeMeMod::unload() {
-    getSelf().getLogger().debug("Unloading...");
-    // Release load-time resources here.
+bool LumaLineMod::unload() {
+    getSelf().getLogger().debug("Unloading LumaLine...");
     mConfigFile.reset();
     return true;
 }
 
-} // namespace clange_me
+} // namespace lumaline
