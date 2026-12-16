@@ -28,14 +28,14 @@ bool writeJson(const std::filesystem::path &path, const nlohmann::json &value) {
 
 int main(int argc, char **argv) {
     if (argc != 2) {
-        std::cerr << "Usage: levi_config_generator <output-config-dir>\n";
+        std::cerr << "Usage: lumaline_config_generator <output-config-dir>\n";
         return 2;
     }
 
     const std::filesystem::path outputDir = argv[1];
-    if (!writeJson(outputDir / "config.json", clange_me::makeDefaultConfigJson()))
+    if (!writeJson(outputDir / "config.json", lumaline::makeDefaultConfigJson()))
         return 1;
-    if (!writeJson(outputDir / "config.schema.json", clange_me::makeConfigSchemaJson()))
+    if (!writeJson(outputDir / "config.schema.json", lumaline::makeConfigSchemaJson()))
         return 1;
 
     return 0;
