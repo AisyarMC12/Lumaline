@@ -40,7 +40,8 @@ plumbing; the renderer has not yet been connected to these values.
 ## Build
 
 GitHub Actions builds an Android .mcmod ZIP package containing the native
-library, manifest, and configuration.
+library, manifest, and configuration. The workflow installs only Android
+platform-tools through the SDK setup action, then installs the pinned NDK.
 
 For a local build with the Android SDK installed:
 
